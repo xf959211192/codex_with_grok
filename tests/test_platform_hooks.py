@@ -42,20 +42,20 @@ def test_hooks_config_declares_platform_gate_events() -> None:
         assert "subagent-gate-hook.mjs" in command
 
 
-def test_session_start_injects_codex_with_cc_contract() -> None:
+def test_session_start_injects_codex_with_grok_contract() -> None:
     output = run_hook({"hook_event_name": "SessionStart", "source": "startup"})
     specific = hook_specific(output)
     context = specific["additionalContext"]
 
     assert specific["hookEventName"] == "SessionStart"
     assert "<EXTREMELY_IMPORTANT>" in context
-    assert "Below is the full content of your 'codex-with-cc' skill" in context
-    assert "# Codex with CC" in context
+    assert "Below is the full content of your 'codex-with-grok' skill" in context
+    assert "# Codex with Grok" in context
     assert "## Core Contract" in context
-    assert "codex-with-cc" in context
+    assert "codex-with-grok" in context
     assert "spawn_agent" in context
-    assert "delegate_to_claude" in context
-    assert "Claude Code CLI" in context
+    assert "delegate_to_grok" in context
+    assert "Grok CLI" in context
     assert "Workflow Method" in context
 
 
@@ -69,8 +69,8 @@ def test_user_prompt_submit_reinforces_contract_for_subagent_requests() -> None:
     context = hook_specific(output)["additionalContext"]
 
     assert "<EXTREMELY_IMPORTANT>" in context
-    assert "Below is the full content of your 'codex-with-cc' skill" in context
-    assert "codex-with-cc" in context
+    assert "Below is the full content of your 'codex-with-grok' skill" in context
+    assert "codex-with-grok" in context
     assert "default Codex subagent" in context
 
 
@@ -99,7 +99,7 @@ def test_pre_tool_use_denies_non_compliant_spawn_agent_payload() -> None:
     assert specific["hookEventName"] == "PreToolUse"
     assert specific["permissionDecision"] == "deny"
     assert "inherit from the main thread" in reason
-    assert "delegate_to_claude" in reason
+    assert "delegate_to_grok" in reason
     assert "fork_context: false" in reason
 
 
@@ -120,7 +120,7 @@ def test_pre_tool_use_denies_namespaced_spawn_agent_payload() -> None:
 
     assert "blocked functions.spawn_agent" in reason
     assert "inherit from the main thread" in reason
-    assert "delegate_to_claude" in reason
+    assert "delegate_to_grok" in reason
 
 
 def test_pre_tool_use_denies_spawn_agent_inside_parallel_wrapper() -> None:
@@ -147,7 +147,7 @@ def test_pre_tool_use_denies_spawn_agent_inside_parallel_wrapper() -> None:
 
     assert "blocked nested functions.spawn_agent" in reason
     assert "inherit from the main thread" in reason
-    assert "delegate_to_claude" in reason
+    assert "delegate_to_grok" in reason
 
 
 def test_pre_tool_use_allows_compliant_spawn_agent_payload() -> None:
@@ -157,11 +157,11 @@ def test_pre_tool_use_allows_compliant_spawn_agent_payload() -> None:
             "tool_name": "spawn_agent",
             "tool_input": {
                 "message": (
-                    "Set CODEX_CLAUDE_CHILD_THREAD=1, then run "
-                    "windows_scripts/delegate_to_claude.ps1 -TaskFile "
-                    ".codex/codex_with_cc/tasks/20260514/120000000-task.md "
+                    "Set CODEX_GROK_CHILD_THREAD=1, then run "
+                    "windows_scripts/delegate_to_grok.ps1 -TaskFile "
+                    ".codex/codex_with_grok/tasks/20260514/120000000-task.md "
                     "-WorkflowId wf-a -TaskId task-a -Role researcher -SessionKey wf-a "
-                    "-Scope skills/codex-with-cc"
+                    "-Scope skills/codex-with-grok"
                 ),
                 "reasoning_effort": "medium",
                 "fork_context": False,
@@ -179,12 +179,12 @@ def test_pre_tool_use_allows_compliant_spawn_agent_payload_with_runner_descripti
             "tool_name": "spawn_agent",
             "tool_input": {
                 "message": (
-                    "This child should verify the Claude Code runner branch, then set "
-                    "CODEX_CLAUDE_CHILD_THREAD=1 and run "
-                    "windows_scripts/delegate_to_claude.ps1 -TaskFile "
-                    ".codex/codex_with_cc/tasks/20260514/120000000-task.md "
+                    "This child should verify the Grok CLI runner branch, then set "
+                    "CODEX_GROK_CHILD_THREAD=1 and run "
+                    "windows_scripts/delegate_to_grok.ps1 -TaskFile "
+                    ".codex/codex_with_grok/tasks/20260514/120000000-task.md "
                     "-WorkflowId wf-a -TaskId task-a -Role researcher -SessionKey wf-a "
-                    "-Scope skills/codex-with-cc"
+                    "-Scope skills/codex-with-grok"
                 ),
                 "reasoning_effort": "medium",
                 "fork_context": False,
@@ -195,17 +195,17 @@ def test_pre_tool_use_allows_compliant_spawn_agent_payload_with_runner_descripti
     assert output == {}
 
 
-def test_pre_tool_use_denies_direct_claude_shell_command() -> None:
+def test_pre_tool_use_denies_direct_grok_shell_command() -> None:
     output = run_hook(
         {
             "hook_event_name": "PreToolUse",
             "tool_name": "Bash",
-            "tool_input": {"command": "claude -p \"do delegated work\""},
+            "tool_input": {"command": "grok -p \"do delegated work\""},
         }
     )
     reason = hook_specific(output)["permissionDecisionReason"]
 
-    assert "direct Claude CLI" in reason
+    assert "direct Grok CLI" in reason
 
 
 def test_pre_tool_use_allows_read_only_search_that_mentions_delegate_name() -> None:
@@ -213,7 +213,7 @@ def test_pre_tool_use_allows_read_only_search_that_mentions_delegate_name() -> N
         {
             "hook_event_name": "PreToolUse",
             "tool_name": "Bash",
-            "tool_input": {"command": 'rg -n "delegate_to_claude" README.md'},
+            "tool_input": {"command": 'rg -n "delegate_to_grok" README.md'},
         }
     )
 
@@ -227,7 +227,7 @@ def test_pre_tool_use_denies_delegate_shell_without_child_marker() -> None:
             "tool_name": "Bash",
             "tool_input": {
                 "command": (
-                    "pwsh -NoProfile -File windows_scripts/delegate_to_claude.ps1 "
+                    "pwsh -NoProfile -File windows_scripts/delegate_to_grok.ps1 "
                     "-Prompt \"do delegated work\""
                 )
             },
@@ -235,7 +235,7 @@ def test_pre_tool_use_denies_delegate_shell_without_child_marker() -> None:
     )
     reason = hook_specific(output)["permissionDecisionReason"]
 
-    assert "CODEX_CLAUDE_CHILD_THREAD=1" in reason
+    assert "CODEX_GROK_CHILD_THREAD=1" in reason
     assert "-TaskFile" in reason
 
 
@@ -247,7 +247,7 @@ def test_pre_tool_use_denies_openai_compatible_delegate_shell_without_child_mark
             "tool_input": {
                 "command": (
                     "pwsh -NoProfile -File windows_scripts/delegate_to_openai_report_only.ps1 "
-                    "-TaskFile .codex/codex_with_cc/tasks/20260514/120000000-task.md "
+                    "-TaskFile .codex/codex_with_grok/tasks/20260514/120000000-task.md "
                     "-WorkflowId wf-a -TaskId task-a -Role researcher -SessionKey wf-a"
                 )
             },
@@ -255,7 +255,7 @@ def test_pre_tool_use_denies_openai_compatible_delegate_shell_without_child_mark
     )
     reason = hook_specific(output)["permissionDecisionReason"]
 
-    assert "CODEX_CLAUDE_CHILD_THREAD=1" in reason
+    assert "CODEX_GROK_CHILD_THREAD=1" in reason
 
 
 def test_pre_tool_use_denies_legacy_delegate_args_and_incomplete_reviewer() -> None:
@@ -265,8 +265,8 @@ def test_pre_tool_use_denies_legacy_delegate_args_and_incomplete_reviewer() -> N
             "tool_name": "Bash",
             "tool_input": {
                 "command": (
-                    "$env:CODEX_CLAUDE_CHILD_THREAD='1'; "
-                    "pwsh -NoProfile -File windows_scripts/delegate_to_claude.ps1 "
+                    "$env:CODEX_GROK_CHILD_THREAD='1'; "
+                    "pwsh -NoProfile -File windows_scripts/delegate_to_grok.ps1 "
                     "-Task \"old inline\" -WorkflowId wf-a -TaskId task-a "
                     "-Role researcher -SessionKey wf-a -Mode Review"
                 )
@@ -284,9 +284,9 @@ def test_pre_tool_use_denies_legacy_delegate_args_and_incomplete_reviewer() -> N
             "tool_name": "Bash",
             "tool_input": {
                 "command": (
-                    "$env:CODEX_CLAUDE_CHILD_THREAD='1'; "
-                    "pwsh -NoProfile -File windows_scripts/delegate_to_claude.ps1 "
-                    "-TaskFile .codex/codex_with_cc/tasks/20260514/review.md "
+                    "$env:CODEX_GROK_CHILD_THREAD='1'; "
+                    "pwsh -NoProfile -File windows_scripts/delegate_to_grok.ps1 "
+                    "-TaskFile .codex/codex_with_grok/tasks/20260514/review.md "
                     "-WorkflowId wf-a -TaskId review-a -Role reviewer -SessionKey wf-a"
                 )
             },

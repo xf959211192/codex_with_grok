@@ -1,0 +1,7 @@
+interface:
+  display_name: "Codex with Grok"
+  short_description: "Route subagent work through Grok CLI with workflow artifacts"
+  default_prompt: "Use $codex-with-grok to route any subagent or delegation task through the Codex with Grok CLI workflow/task/run protocol."
+
+policy:
+  allow_implicit_invocation: true

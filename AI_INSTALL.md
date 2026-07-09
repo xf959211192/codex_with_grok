@@ -1,13 +1,13 @@
 # AI 安装说明
 
-本文件是 `codex_with_cc` 的 marketplace-only 安装契约，给 AI 执行安装或更新时使用。README 的安装提示保持不变；不要修改 README。
+本文件是 `codex_with_grok` 的 marketplace-only 安装契约，给 AI 执行安装或更新时使用。README 的安装提示保持不变；不要修改 README。
 
 ## 默认交互策略
 
 用户要求安装、集成或更新这套工作流时，默认零打扰执行：
 
 1. 直接执行，不先把安装变成问答。
-2. 如果检测到旧版脚本安装残留，先清理项目下旧安装产物和用户级旧版 `codex-with-cc` skill，再继续 marketplace 安装。
+2. 如果检测到旧版脚本安装残留，先清理项目下旧安装产物和用户级旧版 `codex-with-grok` skill，再继续 marketplace 安装。
 3. 默认执行用户级安装，除非用户明确要求项目级。
 4. 如果宿主环境还没有安装 `codex` CLI，先自动安装官方 CLI，再继续后续步骤。
 5. marketplace 或插件安装失败时停止并报告，不复制仓库文件、不恢复旧脚本、不写旧目录。
@@ -15,25 +15,25 @@
 
 ## 目标
 
-把本仓库安装为 `aiskyhub/aiskyhub` marketplace 下的用户级 Codex 插件，使所有 child-agent、subagent、sub-agent、child-thread、subthread、delegation、worker-execution、子代理、子线程、多代理、委派、派工或执行层请求都触发 `$codex-with-cc`。
+把本仓库安装为 `aiskyhub/aiskyhub` marketplace 下的用户级 Codex 插件，使所有 child-agent、subagent、sub-agent、child-thread、subthread、delegation、worker-execution、子代理、子线程、多代理、委派、派工或执行层请求都触发 `$codex-with-grok`。
 
 Any user mention of child-agent, subagent, sub-agent, child-thread, subthread, delegation, worker-execution, or Chinese equivalents such as 子代理、子线程、多代理、委派、派工、执行层 is a workflow trigger.
 
 触发后必须走：
 
 ```text
-Codex 主线程 -> Codex spawn_agent 子线程 -> 已安装插件中的 delegate_to_claude.* -> scripts/*.py -> Claude Code CLI
+Codex 主线程 -> Codex spawn_agent 子线程 -> 已安装插件中的 delegate_to_grok.* -> scripts/*.py -> Grok CLI
 ```
 
-不要把 Codex 默认子代理流程、宿主内置 worker、直接运行 `claude`、或主线程直接执行 `delegate_to_claude.*` 当作替代。
+不要把 Codex 默认子代理流程、宿主内置 worker、直接运行 `grok`、或主线程直接执行 `delegate_to_grok.*` 当作替代。
 
 ## 内部协议
 
-安装入口和 marketplace 插件名保持不变。插件内部直接使用 workflow/task/run 协议：
+安装入口和 marketplace 插件名使用 Grok 版。插件内部直接使用 workflow/task/run 协议：
 
 - 每次用户请求对应一个 `WorkflowId`。
 - 每个被拆出的子任务对应一个 `TaskId`。
-- 每次 Claude Code 执行对应一个 `RunId`。
+- 每次 Grok CLI 执行对应一个 `RunId`。
 - 每个 worker 必须声明 `Role`，取值为 `planner`、`implementer`、`researcher`、`reviewer` 或 `final-verifier`。
 - 当前 artifact schema 会生成 `workflow_<WorkflowId>.json`，用于聚合 task、run、scope、verification、review gate 和 final acceptance。
 - 委派命令必须使用 task-file-only 形态：`-TaskFile`、`-WorkflowId`、`-TaskId`、`-Role`、`-SessionKey` 都是必填。
@@ -45,7 +45,7 @@ Codex 主线程 -> Codex spawn_agent 子线程 -> 已安装插件中的 delegate
 - 单次运行使用 `verify_delegate_run` 或 `verify_delegate_artifacts` 验证；整条工作流使用 `verify_delegate_workflow` 验证。
 - implementer workflow 必须有 accepted `spec` reviewer、accepted `quality` reviewer 和 accepted `final-verifier`；非 dry-run 的 `DONE` 报告必须覆盖所有 `-Tests` 命令和结果；并行 implementer 的 `-Scope` 不能重叠。
 
-插件声明 `./hooks/hooks.json`。宿主启用 Codex hooks 后，`SessionStart` 注入完整契约，`UserPromptSubmit` 遇到触发词时再次注入，`PreToolUse` 拦截直接 `claude`、主线程直接 `delegate_to_claude.*`、缺少 `CODEX_CLAUDE_CHILD_THREAD=1`、缺少 `-TaskFile`、缺少 workflow metadata、缺少 `-SessionKey`、旧式 `-Task`、旧式 `-Mode`、reviewer 缺少 review metadata、以及并行写任务无 `-Scope`。
+插件声明 `./hooks/hooks.json`。宿主启用 Codex hooks 后，`SessionStart` 注入完整契约，`UserPromptSubmit` 遇到触发词时再次注入，`PreToolUse` 拦截直接 `grok`、主线程直接 `delegate_to_grok.*`、缺少 `CODEX_GROK_CHILD_THREAD=1`、缺少 `-TaskFile`、缺少 workflow metadata、缺少 `-SessionKey`、旧式 `-Task`、旧式 `-Mode`、reviewer 缺少 review metadata、以及并行写任务无 `-Scope`。
 
 ## 分发源
 
@@ -54,7 +54,7 @@ Codex 主线程 -> Codex spawn_agent 子线程 -> 已安装插件中的 delegate
 ```text
 Marketplace repo: https://github.com/aiskyhub/aiskyhub
 Codex marketplace source: .agents/plugins/marketplace.json
-Plugin name: codex-with-cc@aiskyhub
+Plugin name: codex-with-grok@aiskyhub
 ```
 
 ## 旧版安装残留清理
@@ -65,23 +65,23 @@ Plugin name: codex-with-cc@aiskyhub
 
 删除目标项目根目录下这些旧产物：
 
-- `docs/codex_with_cc`
-- `doc/codex_with_cc`
-- `.codex/skills/codex-with-cc`
-- `AGENTS.md` 里的 `<!-- BEGIN CODEX_WITH_CC --> ... <!-- END CODEX_WITH_CC -->` 托管块
+- `docs/codex_with_grok`
+- `doc/codex_with_grok`
+- `.codex/skills/codex-with-grok`
+- `AGENTS.md` 里的 `<!-- BEGIN CODEX_WITH_GROK --> ... <!-- END CODEX_WITH_GROK -->` 托管块
 
 如果 `AGENTS.md` 删除托管块后变空，可以直接删除整个文件。
 
 ### 2. 清理用户级旧 skill
 
-- 用户级旧 skill：`$HOME/.codex/skills/codex-with-cc`
-- Windows 等价路径：`$env:USERPROFILE\.codex\skills\codex-with-cc`
+- 用户级旧 skill：`$HOME/.codex/skills/codex-with-grok`
+- Windows 等价路径：`$env:USERPROFILE\.codex\skills\codex-with-grok`
 
 如果这些路径存在，先删除，再继续 marketplace 安装。不要保留旧 skill 作为回退。
 
 ## Codex 安装协议
 
-当前仓库只提供 Codex 插件入口，不提供 Claude 宿主插件配置。
+当前仓库只提供 Codex 插件入口，不提供 Grok 宿主插件配置。
 
 Codex 当前 CLI 没有 `marketplace list` 子命令，因此“是否已添加 marketplace”必须通过读取 `~/.codex/config.toml` 判定。
 
@@ -130,13 +130,13 @@ codex plugin marketplace add aiskyhub/aiskyhub
 检查 `~/.codex/config.toml` 是否包含并启用：
 
 ```toml
-[plugins."codex-with-cc@aiskyhub"]
+[plugins."codex-with-grok@aiskyhub"]
 ```
 
 如果不存在或未启用，在 Codex 中执行：
 
 ```text
-/plugin install codex-with-cc@aiskyhub --scope user
+/plugin install codex-with-grok@aiskyhub --scope user
 ```
 
 安装后如未即时生效，可提示用户重载插件或重启 Codex。
@@ -150,17 +150,17 @@ codex plugin marketplace add aiskyhub/aiskyhub
 codex_hooks = true
 ```
 
-没有启用 hooks 时，插件仍会通过 `$codex-with-cc` skill 做工作流约束；启用后会额外获得平台级 `SessionStart`、`UserPromptSubmit` 和 `PreToolUse` 拦截层。
+没有启用 hooks 时，插件仍会通过 `$codex-with-grok` skill 做工作流约束；启用后会额外获得平台级 `SessionStart`、`UserPromptSubmit` 和 `PreToolUse` 拦截层。
 
 ### 5. 定位已安装 workflow 根目录
 
-后续委派命令里的 `<installed-workflow-root>` 指已安装插件包内部的 `skills/codex-with-cc` 目录，例如：
+后续委派命令里的 `<installed-workflow-root>` 指已安装插件包内部的 `skills/codex-with-grok` 目录，例如：
 
 ```text
-<codex-home>/plugins/cache/aiskyhub/codex-with-cc/<version-or-hash>/skills/codex-with-cc
+<codex-home>/plugins/cache/aiskyhub/codex-with-grok/<version-or-hash>/skills/codex-with-grok
 ```
 
-不要把 `<version-or-hash>` 包根目录当成 workflow 根目录；`contract.json`、`scripts`、`windows_scripts` 和 `macos_scripts` 都在 `skills/codex-with-cc` 下面。
+不要把 `<version-or-hash>` 包根目录当成 workflow 根目录；`contract.json`、`scripts`、`windows_scripts` 和 `macos_scripts` 都在 `skills/codex-with-grok` 下面。
 
 ### 6. 安装后自检
 
@@ -183,7 +183,7 @@ macOS / Linux：
 还可以在目标项目里做一次 dry-run 委派，确认产物写到项目目录而不是插件缓存目录。先创建合规 task file：
 
 ```powershell
-$taskDir = ".\.codex\codex_with_cc\tasks\install-check"
+$taskDir = ".\.codex\codex_with_grok\tasks\install-check"
 New-Item -ItemType Directory -Force -Path $taskDir | Out-Null
 $taskFile = Join-Path $taskDir "dry-run-install-verification.md"
 Set-Content -Encoding UTF8 -Path $taskFile -Value @"
@@ -209,11 +209,11 @@ Verification
 Report Requirements
 - Status / Role / Summary / Changed Files / Verification / Findings / Final Result / Risks Or Follow-ups
 "@
-$env:CODEX_CLAUDE_CHILD_THREAD = '1'
+$env:CODEX_GROK_CHILD_THREAD = '1'
 pwsh -NoProfile -File "<installed-workflow-root>\windows_scripts\validate_delegate_task.ps1" `
   -TaskFile $taskFile `
   -Role researcher
-pwsh -NoProfile -File "<installed-workflow-root>\windows_scripts\delegate_to_claude.ps1" `
+pwsh -NoProfile -File "<installed-workflow-root>\windows_scripts\delegate_to_grok.ps1" `
   -TaskFile $taskFile `
   -WorkflowId install-check `
   -TaskId install-check-dry-run `
@@ -224,7 +224,7 @@ pwsh -NoProfile -File "<installed-workflow-root>\windows_scripts\delegate_to_cla
 ```
 
 ```bash
-task_dir="./.codex/codex_with_cc/tasks/install-check"
+task_dir="./.codex/codex_with_grok/tasks/install-check"
 mkdir -p "$task_dir"
 task_file="$task_dir/dry-run-install-verification.md"
 cat > "$task_file" <<'TASK'
@@ -250,10 +250,10 @@ Verification
 Report Requirements
 - Status / Role / Summary / Changed Files / Verification / Findings / Final Result / Risks Or Follow-ups
 TASK
-CODEX_CLAUDE_CHILD_THREAD=1 "<installed-workflow-root>/macos_scripts/validate_delegate_task.sh" \
+CODEX_GROK_CHILD_THREAD=1 "<installed-workflow-root>/macos_scripts/validate_delegate_task.sh" \
   -TaskFile "$task_file" \
   -Role researcher
-CODEX_CLAUDE_CHILD_THREAD=1 "<installed-workflow-root>/macos_scripts/delegate_to_claude.sh" \
+CODEX_GROK_CHILD_THREAD=1 "<installed-workflow-root>/macos_scripts/delegate_to_grok.sh" \
   -TaskFile "$task_file" \
   -WorkflowId install-check \
   -TaskId install-check-dry-run \
@@ -263,7 +263,7 @@ CODEX_CLAUDE_CHILD_THREAD=1 "<installed-workflow-root>/macos_scripts/delegate_to
   -DryRun
 ```
 
-dry-run 成功后，默认应能在当前项目看到 `.codex/codex_with_cc/claude-delegate` 下的 `config_<RunId>.json`、`status_<RunId>.json`、`prompt_<RunId>.md`、`claude_<RunId>.md` 和 `workflow_install-check.json`。如果项目内默认目录不可写，运行时会打印 `Artifact Root:` 并自动退到 `$CODEX_HOME/codex_with_cc/claude-delegate/<project-key>`。随后用输出里的 `RunId` 做产物验证。
+dry-run 成功后，默认应能在当前项目看到 `.codex/codex_with_grok/grok-delegate` 下的 `config_<RunId>.json`、`status_<RunId>.json`、`prompt_<RunId>.md`、`grok_<RunId>.md` 和 `workflow_install-check.json`。如果项目内默认目录不可写，运行时会打印 `Artifact Root:` 并自动退到 `$CODEX_HOME/codex_with_grok/grok-delegate/<project-key>`。随后用输出里的 `RunId` 做产物验证。
 
 ## 失败处理
 
@@ -281,10 +281,10 @@ dry-run 成功后，默认应能在当前项目看到 `.codex/codex_with_cc/clau
 - 这次是安装成功、更新成功，还是只完成了前置检查。
 - 是否新增了 `aiskyhub` marketplace。
 - 是否清理了项目下旧安装产物。
-- 是否清理了用户级旧版 `codex-with-cc` skill。
-- `codex-with-cc@aiskyhub` 是否已经安装或更新完成。
+- 是否清理了用户级旧版 `codex-with-grok` skill。
+- `codex-with-grok@aiskyhub` 是否已经安装或更新完成。
 - 是否运行了 runtime/session-pool 自检和 dry-run 委派验证。
-- 是否需要用户执行 `/plugin install codex-with-cc@aiskyhub --scope user`。
+- 是否需要用户执行 `/plugin install codex-with-grok@aiskyhub --scope user`。
 - 是否需要用户重载插件列表或重启 Codex。
 - 如果有步骤没执行，必须说明阻塞原因。
 
@@ -295,9 +295,9 @@ dry-run 成功后，默认应能在当前项目看到 `.codex/codex_with_cc/clau
 Windows 子线程标准调用形态：
 
 ```powershell
-$env:CODEX_CLAUDE_CHILD_THREAD = '1'
-pwsh -NoProfile -File "<installed-workflow-root>\windows_scripts\delegate_to_claude.ps1" `
-  -TaskFile .\.codex\codex_with_cc\tasks\<yyyyMMdd>\<HHmmssfff>-<short-id>-<task-file>.md `
+$env:CODEX_GROK_CHILD_THREAD = '1'
+pwsh -NoProfile -File "<installed-workflow-root>\windows_scripts\delegate_to_grok.ps1" `
+  -TaskFile .\.codex\codex_with_grok\tasks\<yyyyMMdd>\<HHmmssfff>-<short-id>-<task-file>.md `
   -WorkflowId <workflow-id> `
   -TaskId <task-id> `
   -Role implementer `
@@ -310,9 +310,9 @@ pwsh -NoProfile -File "<installed-workflow-root>\windows_scripts\delegate_to_cla
 macOS 子线程标准调用形态：
 
 ```bash
-export CODEX_CLAUDE_CHILD_THREAD=1
-"<installed-workflow-root>/macos_scripts/delegate_to_claude.sh" \
-  -TaskFile ./.codex/codex_with_cc/tasks/<yyyyMMdd>/<HHmmssfff>-<short-id>-<task-file>.md \
+export CODEX_GROK_CHILD_THREAD=1
+"<installed-workflow-root>/macos_scripts/delegate_to_grok.sh" \
+  -TaskFile ./.codex/codex_with_grok/tasks/<yyyyMMdd>/<HHmmssfff>-<short-id>-<task-file>.md \
   -WorkflowId <workflow-id> \
   -TaskId <task-id> \
   -Role implementer \
@@ -345,14 +345,14 @@ reviewer 任务必须额外传：
 
 ```powershell
 pwsh -NoProfile -File "<installed-workflow-root>\windows_scripts\validate_delegate_task.ps1" `
-  -TaskFile .\.codex\codex_with_cc\tasks\<yyyyMMdd>\<HHmmssfff>-<short-id>-<task-file>.md `
+  -TaskFile .\.codex\codex_with_grok\tasks\<yyyyMMdd>\<HHmmssfff>-<short-id>-<task-file>.md `
   -Role implementer `
   -Tests "pytest -q"
 ```
 
 ```bash
 "<installed-workflow-root>/macos_scripts/validate_delegate_task.sh" \
-  -TaskFile ./.codex/codex_with_cc/tasks/<yyyyMMdd>/<HHmmssfff>-<short-id>-<task-file>.md \
+  -TaskFile ./.codex/codex_with_grok/tasks/<yyyyMMdd>/<HHmmssfff>-<short-id>-<task-file>.md \
   -Role implementer \
   -Tests "pytest -q"
 ```
@@ -362,15 +362,15 @@ pwsh -NoProfile -File "<installed-workflow-root>\windows_scripts\validate_delega
 委派运行产物默认写在当前项目：
 
 ```text
-.codex/codex_with_cc/claude-delegate
+.codex/codex_with_grok/grok-delegate
 ```
 
-如果这个项目内默认目录不可写，运行时会自动退到用户级 `$CODEX_HOME/codex_with_cc/claude-delegate/<project-key>`，并在输出里打印实际 `Artifact Root:`。显式传入 `-ArtifactRoot` 时不会自动改路径；该目录不可写会直接失败。
+如果这个项目内默认目录不可写，运行时会自动退到用户级 `$CODEX_HOME/codex_with_grok/grok-delegate/<project-key>`，并在输出里打印实际 `Artifact Root:`。显式传入 `-ArtifactRoot` 时不会自动改路径；该目录不可写会直接失败。
 
 常见文件包括：
 
 - `workflow_<WorkflowId>.json`
-- `claude_<RunId>.md`
+- `grok_<RunId>.md`
 - `status_<RunId>.json`
 - `config_<RunId>.json`
 - `prompt_<RunId>.md`

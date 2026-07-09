@@ -10,7 +10,7 @@
 
 穷则思变，富则...算了，富哥就不需要用这套工作流了！
 
-于是有了这套穷鬼工作流：让 Codex 继续当最聪明的 leader，负责规划、拆解、调度和验收；真正吃 token 的脏活累活，交给 Codex 子代理里的 Claude Code，再通过 CC Switch 把后端切到 DeepSeek。
+于是有了这套穷鬼工作流：让 Codex 继续当最聪明的 leader，负责规划、拆解、调度和验收；真正吃 token 的脏活累活，交给 Codex 子代理里的 Grok CLI。
 
 这样一来，Codex Plus 基本就可以爽用无忧。主线程保持清醒，子代理疯狂干活，DeepSeek 靠夸张缓存命中率把成本压下去，长任务、多代理、大范围代码探索都能放开玩。
 
@@ -30,9 +30,9 @@ DeepSeek的api价格表，缓存命中0.02元/百万token，这和白送有什�
 
 # 你需要先准备什么
 
-1. 安装 Claude Code。
-2. 安装 CC Switch。
-3. 在 CC Switch 里把 Claude Code 的后端 API 切到 DeepSeek。
+1. 安装 Grok CLI，并确保命令行里能直接运行 `grok`。
+2. 确认 Grok CLI 支持从 stdin 接收任务 prompt，并在 stdout 输出最终结构化报告。
+3. 如需使用 DeepSeek 或其他兼容后端，请在 Grok CLI 自己的配置里完成。
 4. 准备一个你想接入这套工作流的目标项目。
 5. 打开 Codex；如果本机还没有 `codex` CLI，就先让 Codex 按官方命令自动安装。
 
@@ -43,7 +43,7 @@ DeepSeek的api价格表，缓存命中0.02元/百万token，这和白送有什�
 把下面这句扔给目标项目里的 Codex。
 
 ```text
-请把 https://github.com/aiskyhub/codex_with_cc 子代理工作流安装或更新到当前 Codex 环境。
+请把 https://github.com/xf959211192/codex_with_grok 子代理工作流安装或更新到当前 Codex 环境。
 ```
 
 # 效果
@@ -58,7 +58,7 @@ DeepSeek的api价格表，缓存命中0.02元/百万token，这和白送有什�
 
 ![image-20260504101914934](https://raw.githubusercontent.com/xdd666t/MyData/master/pic/flutter/blog/20260504104419123.png)
 
-- 子代理执行Claude cli
+- 子代理执行Grok cli
 
 ![image-20260504101840375](https://raw.githubusercontent.com/xdd666t/MyData/master/pic/flutter/blog/20260504104430267.png)
 
@@ -102,13 +102,13 @@ DeepSeek的api价格表，缓存命中0.02元/百万token，这和白送有什�
 
 # 这不是提示词玩具
 
-它内置了 Claude session 复用池：`PrimaryReuse` 负责串行主会话续跑，`PrimaryAnchor` 负责并行批次的上下文锚点，`ParallelPool` 负责独立支线任务的会话池化。简单说，就是尽量让相似任务复用稳定 session，把上下文热起来，把 DeepSeek/Claude Code 的缓存命中率吃满。长任务不再每次冷启动，重复阅读、重复建模、重复烧 token 的部分能少一点是一点。
+它内置了 Grok session 复用池：`PrimaryReuse` 负责串行主会话续跑，`PrimaryAnchor` 负责并行批次的上下文锚点，`ParallelPool` 负责独立支线任务的会话池化。简单说，就是尽量让相似任务复用稳定 session，把上下文热起来，把 DeepSeek/Grok CLI 的缓存命中率吃满。长任务不再每次冷启动，重复阅读、重复建模、重复烧 token 的部分能少一点是一点。
 
 它还有任务指纹、租约锁和会话回收机制：每次委派都会基于任务内容、作用域和验证命令生成 fingerprint；并行 worker 通过 lease 管理 session 占用；卡死、过期、进程消失的 lease 会被识别和回收。听起来像后端服务调度那套东西，对，它就是把那套脏活搬到了 AI 子代理调度里。
 
-同时，委派链路不是“让 AI 自觉点”这种玄学约束。脚本会检查 `CODEX_CLAUDE_CHILD_THREAD=1`，强制 Claude Code 委派只能发生在 Codex 子线程里；主线程不能直接下场跑 `claude`，避免上下文污染、审计断链和结果没人兜底。Codex 主线程只做规划、派工、review、返工裁决，子代理才是执行层。
+同时，委派链路不是“让 AI 自觉点”这种玄学约束。脚本会检查 `CODEX_GROK_CHILD_THREAD=1`，强制 Grok CLI 委派只能发生在 Codex 子线程里；主线程不能直接下场跑 `grok`，避免上下文污染、审计断链和结果没人兜底。Codex 主线程只做规划、派工、review、返工裁决，子代理才是执行层。
 
-每次运行还会落审计产物：`config_<RunId>.json`、`status_<RunId>.json`、`prompt_<RunId>.md`、`stream_<RunId>.jsonl`、`trace_<RunId>.log`、`claude_<RunId>.md`。也就是说，任务怎么发出去的、用了哪个 session、有没有 resume、输出是什么、链路有没有断，都能查。不是“AI 说它干了”，而是有 artifacts 能验尸。
+每次运行还会落审计产物：`config_<RunId>.json`、`status_<RunId>.json`、`prompt_<RunId>.md`、`stream_<RunId>.jsonl`、`trace_<RunId>.log`、`grok_<RunId>.md`。也就是说，任务怎么发出去的、用了哪个 session、有没有 resume、输出是什么、链路有没有断，都能查。不是“AI 说它干了”，而是有 artifacts 能验尸。
 
 最后还有验证脚本兜底：运行时验证、session pool 验证、artifact 验证、delegate chain 验证都配好了。多子代理并行不是凭感觉开派对，而是有 session state、RunId、SessionKey、artifact root 和链路校验把它们串起来。逼格说法叫：可审计、可复用、可并发、可回放的多代理委派协议。、
 
@@ -118,9 +118,9 @@ DeepSeek的api价格表，缓存命中0.02元/百万token，这和白送有什�
 
 主 Codex 线程负责理解需求、拆任务、创建子代理、审核结果、打回返工和最终交付。
 
-Codex 子代理负责作为可追踪的对话树节点，调用委派脚本，把具体实现、调查、审查这些高 token 消耗任务交给 Claude Code CLI。
+Codex 子代理负责作为可追踪的对话树节点，调用委派脚本，把具体实现、调查、审查这些高 token 消耗任务交给 Grok CLI。
 
-Claude Code CLI 负责执行被委派的具体任务，按要求修改文件或做调查，运行验证，并输出结构化报告。
+Grok CLI 负责执行被委派的具体任务，按要求修改文件或做调查，运行验证，并输出结构化报告。
 
 这样主线程不会被海量代码和日志淹掉，子代理干苦活，主 Codex 保持清醒。项目越大，这个分工越香。
 
@@ -141,7 +141,7 @@ Claude Code CLI 负责执行被委派的具体任务，按要求修改文件或�
 
 # 最后
 
-Codex 不是不能自己干活，但它更适合当架构师、项目经理、审稿人和最终责任人。真正吃 token 的苦力活，交给 Claude Code 后面的 DeepSeek 去啃。你要做的，就是学会给 Codex 下这种命令：
+Codex 不是不能自己干活，但它更适合当架构师、项目经理、审稿人和最终责任人。真正吃 token 的苦力活，交给 Grok CLI 后面的 DeepSeek 去啃。你要做的，就是学会给 Codex 下这种命令：
 
 ```text
 你负责拆解、派工、审核和最终交付。子代理负责执行。结果不合格就返工，直到符合我的要求。

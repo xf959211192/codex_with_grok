@@ -8,12 +8,12 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "codex-with-cc" / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "codex-with-grok" / "scripts"))
 
-from codex_with_cc_runtime.artifacts import verify_artifacts
-from codex_with_cc_runtime.cli import main as runtime_cli_main
-from codex_with_cc_runtime.common import CHILD_MARKER_NAME, CHILD_MARKER_VALUE
-from codex_with_cc_runtime.openai_compatible_report import run_openai_compatible_report_delegate
+from codex_with_grok_runtime.artifacts import verify_artifacts
+from codex_with_grok_runtime.cli import main as runtime_cli_main
+from codex_with_grok_runtime.common import CHILD_MARKER_NAME, CHILD_MARKER_VALUE
+from codex_with_grok_runtime.openai_compatible_report import run_openai_compatible_report_delegate
 from tests.task_helpers import compliant_task
 
 
@@ -34,7 +34,7 @@ class _FakeResponse:
 def _base_args(task_file: Path, artifact_root: Path) -> argparse.Namespace:
     return argparse.Namespace(
         task_file=str(task_file),
-        scope=["skills/codex-with-cc"],
+        scope=["skills/codex-with-grok"],
         tests=["pytest -q tests/test_openai_compatible_report_runner.py"],
         workflow_id="wf-openai-report",
         task_id="task-openai-report",
@@ -71,9 +71,9 @@ def _find_run_id(artifact_root: Path) -> str:
 
 def test_openai_compatible_report_wrappers_forward_to_runtime_subcommand() -> None:
     repo = Path(__file__).resolve().parents[1]
-    py_entry = repo / "skills" / "codex-with-cc" / "scripts" / "delegate_to_openai_compatible_report.py"
-    mac_entry = repo / "skills" / "codex-with-cc" / "macos_scripts" / "delegate_to_openai_compatible_report.sh"
-    win_entry = repo / "skills" / "codex-with-cc" / "windows_scripts" / "delegate_to_openai_compatible_report.ps1"
+    py_entry = repo / "skills" / "codex-with-grok" / "scripts" / "delegate_to_openai_compatible_report.py"
+    mac_entry = repo / "skills" / "codex-with-grok" / "macos_scripts" / "delegate_to_openai_compatible_report.sh"
+    win_entry = repo / "skills" / "codex-with-grok" / "windows_scripts" / "delegate_to_openai_compatible_report.ps1"
 
     assert 'main(["openai-compatible-report", *sys.argv[1:]])' in py_entry.read_text(encoding="utf-8")
     mac_text = mac_entry.read_text(encoding="utf-8")

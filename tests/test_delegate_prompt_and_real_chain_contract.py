@@ -9,17 +9,17 @@ from pathlib import Path
 from tests.task_helpers import compliant_task
 
 repo = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(repo / "skills" / "codex-with-cc" / "scripts"))
-from codex_with_cc_runtime.prompts import build_prompt
-from codex_with_cc_runtime.reports import build_report_repair_prompt
-from codex_with_cc_runtime.paths import script_ext, script_family
+sys.path.insert(0, str(repo / "skills" / "codex-with-grok" / "scripts"))
+from codex_with_grok_runtime.prompts import build_prompt
+from codex_with_grok_runtime.reports import build_report_repair_prompt
+from codex_with_grok_runtime.paths import script_ext, script_family
 
-delegate = repo / "skills" / "codex-with-cc" / "scripts" / "delegate_to_claude.py"
-real_chain = repo / "skills" / "codex-with-cc" / "scripts" / "run_real_delegate_chain_validation.py"
+delegate = repo / "skills" / "codex-with-grok" / "scripts" / "delegate_to_grok.py"
+real_chain = repo / "skills" / "codex-with-grok" / "scripts" / "run_real_delegate_chain_validation.py"
 
 
 def test_delegate_prompt_and_real_chain_contract() -> None:
-    with tempfile.TemporaryDirectory(prefix="codex_with_cc_prompt_contract_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="codex_with_grok_prompt_contract_") as tmp:
         root = Path(tmp)
         artifact_root = root / "artifacts"
         task_file = root / "prompt-contract-task.md"
@@ -49,7 +49,7 @@ def test_delegate_prompt_and_real_chain_contract() -> None:
             cwd=repo,
             text=True,
             capture_output=True,
-            env={**os.environ, "CODEX_CLAUDE_CHILD_THREAD": "1", "PYTHONDONTWRITEBYTECODE": "1"},
+            env={**os.environ, "CODEX_GROK_CHILD_THREAD": "1", "PYTHONDONTWRITEBYTECODE": "1"},
         )
         if prompt_run.returncode != 0:
             raise AssertionError(prompt_run.stdout + prompt_run.stderr)
@@ -92,8 +92,8 @@ def test_delegate_prompt_and_real_chain_contract() -> None:
         task_file = next((validation_root / "contract-check" / "tasks").rglob("*anchor-read-protocol.md"))
         task_text = task_file.read_text(encoding="utf-8")
         assert '-Scope "' in task_text
-        assert f'{script_family()}/delegate_to_claude{script_ext()}"' in task_text
-        assert 'CODEX_WITH_CC.md"' in task_text
+        assert f'{script_family()}/delegate_to_grok{script_ext()}"' in task_text
+        assert 'CODEX_WITH_GROK.md"' in task_text
         assert "-Tests " not in task_text
         assert "Do not run verify_delegate_artifacts against this run's own live artifacts" in task_text
         assert f"verify_delegate_artifacts{script_ext()} -RunId <anchor-run-id>" in chain_run.stdout
@@ -105,7 +105,7 @@ def test_final_verifier_prompt_does_not_hide_review_gate_duty() -> None:
         output_path=repo / "build" / "unused-final-verifier-output.md",
         run_id="final-verifier-run",
         mode="final-verifier",
-        scope=["build/live-impl-flow/artifacts/claude_*.md"],
+        scope=["build/live-impl-flow/artifacts/grok_*.md"],
         tests=["pytest -q"],
         task_text="Confirm implementer reviews and final workflow acceptance.",
         workflow_id="wf-final-verifier-prompt",

@@ -10,11 +10,11 @@ from tests.task_helpers import compliant_task
 
 
 repo = Path(__file__).resolve().parents[1]
-delegate = repo / "skills" / "codex-with-cc" / "scripts" / "delegate_to_claude.py"
+delegate = repo / "skills" / "codex-with-grok" / "scripts" / "delegate_to_grok.py"
 
 
-def make_fake_claude_bin(root: Path, stdin_capture: Path) -> Path:
-    fake_bin = root / "fake-claude-bin"
+def make_fake_grok_bin(root: Path, stdin_capture: Path) -> Path:
+    fake_bin = root / "fake-grok-bin"
     fake_bin.mkdir(parents=True, exist_ok=True)
     assistant = json.dumps(
         {
@@ -32,7 +32,7 @@ def make_fake_claude_bin(root: Path, stdin_capture: Path) -> Path:
         separators=(",", ":"),
     )
     result = json.dumps({"type": "result", "subtype": "success"}, separators=(",", ":"))
-    (fake_bin / "claude.cmd").write_text(
+    (fake_bin / "grok.cmd").write_text(
         "@echo off\n"
         f"more > \"{stdin_capture}\"\n"
         f"echo {assistant}\n"
@@ -40,8 +40,8 @@ def make_fake_claude_bin(root: Path, stdin_capture: Path) -> Path:
         "exit /b 0\n",
         encoding="utf-8",
     )
-    posix_claude = fake_bin / "claude"
-    posix_claude.write_text(
+    posix_grok = fake_bin / "grok"
+    posix_grok.write_text(
         "#!/usr/bin/env python3\n"
         "import sys\n"
         f"open({str(stdin_capture)!r}, 'w', encoding='utf-8').write(sys.stdin.read())\n"
@@ -49,16 +49,16 @@ def make_fake_claude_bin(root: Path, stdin_capture: Path) -> Path:
         f"print({result!r})\n",
         encoding="utf-8",
     )
-    posix_claude.chmod(0o755)
+    posix_grok.chmod(0o755)
     return fake_bin
 
 
 def test_delegate_sends_long_prompt_via_stdin() -> None:
-    with tempfile.TemporaryDirectory(prefix="codex_with_cc_long_prompt_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="codex_with_grok_long_prompt_") as tmp:
         root = Path(tmp)
         artifact_root = root / "artifacts"
         stdin_capture = root / "stdin.txt"
-        fake_bin = make_fake_claude_bin(root, stdin_capture)
+        fake_bin = make_fake_grok_bin(root, stdin_capture)
         long_task = "audit long prompt\n" + ("0123456789abcdef" * 2000)
         task_file = root / "long-task.md"
         task_file.write_text(compliant_task(long_task), encoding="utf-8")
@@ -85,7 +85,7 @@ def test_delegate_sends_long_prompt_via_stdin() -> None:
             capture_output=True,
             env={
                 **os.environ,
-                "CODEX_CLAUDE_CHILD_THREAD": "1",
+                "CODEX_GROK_CHILD_THREAD": "1",
                 "PYTHONDONTWRITEBYTECODE": "1",
                 "PATH": f"{fake_bin}{os.pathsep}{os.environ.get('PATH', '')}",
             },

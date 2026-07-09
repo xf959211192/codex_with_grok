@@ -11,7 +11,7 @@ def test_ai_install_doc_contract() -> None:
     compat_phrase = "".join(("兼容", "路径"))
 
     assert "[marketplaces.aiskyhub]" in text
-    assert '[plugins."codex-with-cc@aiskyhub"]' in text
+    assert '[plugins."codex-with-grok@aiskyhub"]' in text
     assert "如果宿主环境还没有安装 `codex` CLI，先自动安装官方 CLI，再继续后续步骤。" in text
     assert "### 1. 检查并安装 Codex CLI" in text
     assert "Get-Command codex -ErrorAction SilentlyContinue" in text
@@ -20,21 +20,21 @@ def test_ai_install_doc_contract() -> None:
     assert "安装完成后再次确认 `codex` 命令可用，再继续 marketplace 安装流程。" in text
     assert "如果 `npm` 不存在、CLI 安装失败、或安装后仍然无法调用 `codex`，直接报告失败并停止，不要跳过这一步继续执行。" in text
     assert "codex plugin marketplace add aiskyhub/aiskyhub" in text
-    assert "codex-with-cc@aiskyhub" in text
+    assert "codex-with-grok@aiskyhub" in text
     assert "--scope user" in text
-    assert "$codex-with-cc" in text
-    assert "docs/codex_with_cc" in text
-    assert "doc/codex_with_cc" in text
-    assert ".codex/skills/codex-with-cc" in text
-    assert "<!-- BEGIN CODEX_WITH_CC --> ... <!-- END CODEX_WITH_CC -->" in text
+    assert "$codex-with-grok" in text
+    assert "docs/codex_with_grok" in text
+    assert "doc/codex_with_grok" in text
+    assert ".codex/skills/codex-with-grok" in text
+    assert "<!-- BEGIN CODEX_WITH_GROK --> ... <!-- END CODEX_WITH_GROK -->" in text
     assert "如果 `AGENTS.md` 删除托管块后变空，可以直接删除整个文件。" in text
-    assert "$HOME/.codex/skills/codex-with-cc" in text
-    assert "$env:USERPROFILE\\.codex\\skills\\codex-with-cc" in text
-    assert "先清理项目下旧安装产物和用户级旧版 `codex-with-cc` skill" in text
+    assert "$HOME/.codex/skills/codex-with-grok" in text
+    assert "$env:USERPROFILE\\.codex\\skills\\codex-with-grok" in text
+    assert "先清理项目下旧安装产物和用户级旧版 `codex-with-grok` skill" in text
     assert "Any user mention of child-agent, subagent, sub-agent, child-thread, subthread, delegation, worker-execution, or Chinese equivalents such as 子代理、子线程、多代理、委派、派工、执行层 is a workflow trigger." in text
-    assert "codex_with_cc/scripts/delegate_to_claude.py" not in text
-    assert "/plugin install codex-with-cc@aiskyhub --scope user" in text
-    assert "当前仓库只提供 Codex 插件入口，不提供 Claude 宿主插件配置。" in text
+    assert "codex_with_grok/scripts/delegate_to_grok.py" not in text
+    assert "/plugin install codex-with-grok@aiskyhub --scope user" in text
+    assert "当前仓库只提供 Codex 插件入口，不提供 Grok 宿主插件配置。" in text
     assert "workflow/task/run" in text
     assert "当前 artifact schema" in text
     assert "WorkflowId" in text
@@ -48,9 +48,9 @@ def test_ai_install_doc_contract() -> None:
     assert "verify_delegate_workflow" in text
     assert "<installed-workflow-root>" in text
     assert "<installed-plugin-root>" not in text
-    assert ".claude-plugin/marketplace.json" not in text
+    assert ".grok-plugin/marketplace.json" not in text
     assert "/plugin marketplace list" not in text
-    assert "claude plugin marketplace list" not in text
+    assert "grok plugin marketplace list" not in text
     assert "/plugin marketplace add aiskyhub/aiskyhub" not in text
     assert "/reload-plugins" not in text
     assert "## 安装或更新完成后告知用户" in text

@@ -13,10 +13,10 @@ def test_delegate_runtime_selftest_script_passes() -> None:
             "pwsh",
             "-NoProfile",
             "-File",
-            str(REPO / "skills" / "codex-with-cc" / "windows_scripts" / "test_delegate_runtime.ps1"),
+            str(REPO / "skills" / "codex-with-grok" / "windows_scripts" / "test_delegate_runtime.ps1"),
         ]
     else:
-        command = [str(REPO / "skills" / "codex-with-cc" / "macos_scripts" / "test_delegate_runtime.sh")]
+        command = [str(REPO / "skills" / "codex-with-grok" / "macos_scripts" / "test_delegate_runtime.sh")]
 
     result = subprocess.run(command, cwd=REPO, text=True, capture_output=True)
 

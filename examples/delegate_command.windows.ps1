@@ -1,10 +1,10 @@
-$env:CODEX_CLAUDE_CHILD_THREAD = '1'
+$env:CODEX_GROK_CHILD_THREAD = '1'
 
 $workflowRoot = '<installed-workflow-root>'
 $taskFile = '<task-file>'
 $artifactRoot = '<artifact-root>'
 
-powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $workflowRoot 'windows_scripts\delegate_to_claude.ps1') `
+powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $workflowRoot 'windows_scripts\delegate_to_grok.ps1') `
   -TaskFile $taskFile `
   -WorkflowId '<workflow-id>' `
   -TaskId '<task-id>' `

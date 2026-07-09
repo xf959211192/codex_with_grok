@@ -1,5 +1,5 @@
 {
-  "description": "Semi-hard platform gate for codex-with-cc subagent routing.",
+  "description": "Semi-hard platform gate for codex-with-grok subagent routing.",
   "hooks": {
     "SessionStart": [
       {
@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node --input-type=module -e \"import path from 'node:path'; import { pathToFileURL } from 'node:url'; const root = process.env.CLAUDE_PLUGIN_ROOT || process.env.CODEX_PLUGIN_ROOT; if (!root) { console.error('Missing CLAUDE_PLUGIN_ROOT or CODEX_PLUGIN_ROOT'); process.exit(1); } await import(pathToFileURL(path.join(root, 'hooks', 'subagent-gate-hook.mjs')).href);\"",
+            "command": "node --input-type=module -e \"import path from 'node:path'; import { pathToFileURL } from 'node:url'; const root = process.env.GROK_PLUGIN_ROOT || process.env.CODEX_PLUGIN_ROOT; if (!root) { console.error('Missing GROK_PLUGIN_ROOT or CODEX_PLUGIN_ROOT'); process.exit(1); } await import(pathToFileURL(path.join(root, 'hooks', 'subagent-gate-hook.mjs')).href);\"",
             "timeout": 5
           }
         ]
@@ -18,7 +18,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node --input-type=module -e \"import path from 'node:path'; import { pathToFileURL } from 'node:url'; const root = process.env.CLAUDE_PLUGIN_ROOT || process.env.CODEX_PLUGIN_ROOT; if (!root) { console.error('Missing CLAUDE_PLUGIN_ROOT or CODEX_PLUGIN_ROOT'); process.exit(1); } await import(pathToFileURL(path.join(root, 'hooks', 'subagent-gate-hook.mjs')).href);\"",
+            "command": "node --input-type=module -e \"import path from 'node:path'; import { pathToFileURL } from 'node:url'; const root = process.env.GROK_PLUGIN_ROOT || process.env.CODEX_PLUGIN_ROOT; if (!root) { console.error('Missing GROK_PLUGIN_ROOT or CODEX_PLUGIN_ROOT'); process.exit(1); } await import(pathToFileURL(path.join(root, 'hooks', 'subagent-gate-hook.mjs')).href);\"",
             "timeout": 5
           }
         ]
@@ -30,7 +30,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node --input-type=module -e \"import path from 'node:path'; import { pathToFileURL } from 'node:url'; const root = process.env.CLAUDE_PLUGIN_ROOT || process.env.CODEX_PLUGIN_ROOT; if (!root) { console.error('Missing CLAUDE_PLUGIN_ROOT or CODEX_PLUGIN_ROOT'); process.exit(1); } await import(pathToFileURL(path.join(root, 'hooks', 'subagent-gate-hook.mjs')).href);\"",
+            "command": "node --input-type=module -e \"import path from 'node:path'; import { pathToFileURL } from 'node:url'; const root = process.env.GROK_PLUGIN_ROOT || process.env.CODEX_PLUGIN_ROOT; if (!root) { console.error('Missing GROK_PLUGIN_ROOT or CODEX_PLUGIN_ROOT'); process.exit(1); } await import(pathToFileURL(path.join(root, 'hooks', 'subagent-gate-hook.mjs')).href);\"",
             "timeout": 5
           }
         ]

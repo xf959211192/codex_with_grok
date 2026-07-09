@@ -6,13 +6,13 @@ from pathlib import Path
 
 
 repo = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(repo / "skills" / "codex-with-cc" / "scripts"))
+sys.path.insert(0, str(repo / "skills" / "codex-with-grok" / "scripts"))
 
-from codex_with_cc_runtime import io_utils
+from codex_with_grok_runtime import io_utils
 
 
 def test_write_json_retries_permission_errors() -> None:
-    with tempfile.TemporaryDirectory(prefix="codex_with_cc_write_json_retry_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="codex_with_grok_write_json_retry_") as tmp:
         target = Path(tmp) / "status.json"
         calls: list[tuple[str, str]] = []
         real_replace = os.replace

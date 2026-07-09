@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Local Anthropic-compatible proxy that strips thinking blocks for Claude Code.
+"""Local Anthropic-compatible proxy that strips thinking blocks for Grok CLI.
 
-Claude Code can talk to Anthropic-compatible endpoints that emit `thinking`
+Grok CLI can talk to Anthropic-compatible endpoints that emit `thinking`
 content blocks, but some proxies cannot accept those blocks back in the next
 tool-result turn. This proxy removes thinking blocks both inbound and outbound
 while preserving text/tool_use/tool_result traffic.
 
-中文说明：这是给 Claude Code / codex-with-cc 使用的本地兼容层。Claude Code
+中文说明：这是给 Grok CLI / codex-with-grok 使用的本地兼容层。Grok CLI
 侧不会看到 thinking block；上游 DeepSeek 兼容端点如果需要 thinking 续轮，
 代理会在内部缓存并按 tool_use 关系处理。
 """

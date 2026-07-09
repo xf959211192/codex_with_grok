@@ -11,13 +11,13 @@ from tests.task_helpers import compliant_task
 
 
 REPO = Path(__file__).resolve().parents[1]
-SCRIPTS = REPO / "skills" / "codex-with-cc" / "scripts"
-DELEGATE = SCRIPTS / "delegate_to_claude.py"
+SCRIPTS = REPO / "skills" / "codex-with-grok" / "scripts"
+DELEGATE = SCRIPTS / "delegate_to_grok.py"
 VERIFY_ARTIFACTS = SCRIPTS / "verify_delegate_artifacts.py"
 sys.path.insert(0, str(SCRIPTS))
 
-from codex_with_cc_runtime.reports import text_has_required_report_headings
-from codex_with_cc_runtime.sessions import task_fingerprint
+from codex_with_grok_runtime.reports import text_has_required_report_headings
+from codex_with_grok_runtime.sessions import task_fingerprint
 
 
 REPORT = "\n".join(
@@ -29,7 +29,7 @@ REPORT = "\n".join(
         "implementer",
         "",
         "Summary",
-        "Fake Claude completed.",
+        "Fake Grok completed.",
         "",
         "Changed Files",
         "None",
@@ -56,8 +56,8 @@ def run_id_from_output(output: str) -> str:
     raise AssertionError(f"RunId line missing from output:\n{output}")
 
 
-def make_fake_claude_bin(root: Path) -> Path:
-    fake_bin = root / "fake-claude-bin"
+def make_fake_grok_bin(root: Path) -> Path:
+    fake_bin = root / "fake-grok-bin"
     fake_bin.mkdir(parents=True, exist_ok=True)
     assistant = json.dumps(
         {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": REPORT}]}},
@@ -65,7 +65,7 @@ def make_fake_claude_bin(root: Path) -> Path:
     )
     result = json.dumps({"type": "result", "subtype": "success"}, separators=(",", ":"))
     if os.name == "nt":
-        (fake_bin / "claude.cmd").write_text(
+        (fake_bin / "grok.cmd").write_text(
             "@echo off\n"
             "more > nul\n"
             f"echo {assistant}\n"
@@ -74,7 +74,7 @@ def make_fake_claude_bin(root: Path) -> Path:
             encoding="utf-8",
         )
     else:
-        script = fake_bin / "claude"
+        script = fake_bin / "grok"
         script.write_text(
             "#!/bin/sh\n"
             "cat >/dev/null\n"
@@ -86,10 +86,10 @@ def make_fake_claude_bin(root: Path) -> Path:
     return fake_bin
 
 
-def make_name_rejecting_fake_claude_bin(root: Path) -> Path:
-    fake_bin = root / "fake-name-rejecting-claude-bin"
+def make_name_rejecting_fake_grok_bin(root: Path) -> Path:
+    fake_bin = root / "fake-name-rejecting-grok-bin"
     fake_bin.mkdir(parents=True, exist_ok=True)
-    script = fake_bin / "fake_name_rejecting_claude.py"
+    script = fake_bin / "fake_name_rejecting_grok.py"
     assistant = json.dumps(
         {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": REPORT}]}}
     )
@@ -110,12 +110,12 @@ def make_name_rejecting_fake_claude_bin(root: Path) -> Path:
         encoding="utf-8",
     )
     if os.name == "nt":
-        (fake_bin / "claude.cmd").write_text(
+        (fake_bin / "grok.cmd").write_text(
             f'@echo off\n"{sys.executable}" "{script}" %*\n',
             encoding="utf-8",
         )
     else:
-        shim = fake_bin / "claude"
+        shim = fake_bin / "grok"
         shim.write_text(
             f"#!/bin/sh\nexec '{sys.executable}' '{script}' \"$@\"\n",
             encoding="utf-8",
@@ -124,10 +124,10 @@ def make_name_rejecting_fake_claude_bin(root: Path) -> Path:
     return fake_bin
 
 
-def make_file_report_fake_claude_bin(root: Path) -> Path:
-    fake_bin = root / "fake-file-report-claude-bin"
+def make_file_report_fake_grok_bin(root: Path) -> Path:
+    fake_bin = root / "fake-file-report-grok-bin"
     fake_bin.mkdir(parents=True, exist_ok=True)
-    script = fake_bin / "fake_file_report_claude.py"
+    script = fake_bin / "fake_file_report_grok.py"
     script.write_text(
         "\n".join(
             (
@@ -149,12 +149,12 @@ def make_file_report_fake_claude_bin(root: Path) -> Path:
         encoding="utf-8",
     )
     if os.name == "nt":
-        (fake_bin / "claude.cmd").write_text(
+        (fake_bin / "grok.cmd").write_text(
             f'@echo off\n"{sys.executable}" "{script}"\n',
             encoding="utf-8",
         )
     else:
-        shim = fake_bin / "claude"
+        shim = fake_bin / "grok"
         shim.write_text(
             f"#!/bin/sh\nexec '{sys.executable}' '{script}'\n",
             encoding="utf-8",
@@ -163,10 +163,10 @@ def make_file_report_fake_claude_bin(root: Path) -> Path:
     return fake_bin
 
 
-def make_socket_retry_fake_claude_bin(root: Path) -> Path:
-    fake_bin = root / "fake-socket-retry-claude-bin"
+def make_socket_retry_fake_grok_bin(root: Path) -> Path:
+    fake_bin = root / "fake-socket-retry-grok-bin"
     fake_bin.mkdir(parents=True, exist_ok=True)
-    script = fake_bin / "fake_socket_retry_claude.py"
+    script = fake_bin / "fake_socket_retry_grok.py"
     script.write_text(
         "\n".join(
             (
@@ -198,12 +198,12 @@ def make_socket_retry_fake_claude_bin(root: Path) -> Path:
         encoding="utf-8",
     )
     if os.name == "nt":
-        (fake_bin / "claude.cmd").write_text(
+        (fake_bin / "grok.cmd").write_text(
             f'@echo off\n"{sys.executable}" "{script}" %*\n',
             encoding="utf-8",
         )
     else:
-        shim = fake_bin / "claude"
+        shim = fake_bin / "grok"
         shim.write_text(
             f"#!/bin/sh\nexec '{sys.executable}' '{script}' \"$@\"\n",
             encoding="utf-8",
@@ -227,7 +227,7 @@ def run_delegate(
 ) -> subprocess.CompletedProcess[str]:
     merged_env = {
         **os.environ,
-        "CODEX_CLAUDE_CHILD_THREAD": "1",
+        "CODEX_GROK_CHILD_THREAD": "1",
         "PYTHONDONTWRITEBYTECODE": "1",
     }
     if env:
@@ -293,11 +293,11 @@ def verify_artifacts(run_id: str, artifact_root: Path) -> subprocess.CompletedPr
 
 
 def test_custom_output_path_is_verified_from_config() -> None:
-    with tempfile.TemporaryDirectory(prefix="codex_with_cc_custom_output_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="codex_with_grok_custom_output_") as tmp:
         root = Path(tmp)
         artifact_root = root / "artifacts"
         output_path = root / "custom-report.md"
-        fake_bin = make_fake_claude_bin(root)
+        fake_bin = make_fake_grok_bin(root)
         result = run_delegate(
             "custom output path",
             ["-OutputPath", str(output_path), "-BypassPermissions"],
@@ -313,14 +313,14 @@ def test_custom_output_path_is_verified_from_config() -> None:
         assert f"Artifact verification passed for RunId: {run_id}" in verified.stdout
 
 
-def test_delegate_does_not_pass_removed_claude_name_option() -> None:
-    with tempfile.TemporaryDirectory(prefix="codex_with_cc_no_claude_name_arg_") as tmp:
+def test_delegate_does_not_pass_removed_grok_name_option() -> None:
+    with tempfile.TemporaryDirectory(prefix="codex_with_grok_no_grok_name_arg_") as tmp:
         root = Path(tmp)
         artifact_root = root / "artifacts"
-        fake_bin = make_name_rejecting_fake_claude_bin(root)
+        fake_bin = make_name_rejecting_fake_grok_bin(root)
 
         result = run_delegate(
-            "current Claude CLI compatibility",
+            "current Grok CLI compatibility",
             ["-BypassPermissions", "-MaxRetryCount", "0"],
             artifact_root,
             {"PATH": f"{fake_bin}{os.pathsep}{os.environ.get('PATH', '')}"},
@@ -333,10 +333,10 @@ def test_delegate_does_not_pass_removed_claude_name_option() -> None:
 
 
 def test_verify_artifacts_repairs_stale_running_status_from_structured_report() -> None:
-    with tempfile.TemporaryDirectory(prefix="codex_with_cc_stale_status_repair_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="codex_with_grok_stale_status_repair_") as tmp:
         root = Path(tmp)
         artifact_root = root / "artifacts"
-        fake_bin = make_fake_claude_bin(root)
+        fake_bin = make_fake_grok_bin(root)
         result = run_delegate(
             "stale status repair",
             ["-BypassPermissions", "-MaxRetryCount", "0"],
@@ -359,7 +359,7 @@ def test_verify_artifacts_repairs_stale_running_status_from_structured_report() 
 
 
 def test_dry_run_writes_complete_verifiable_artifacts() -> None:
-    with tempfile.TemporaryDirectory(prefix="codex_with_cc_dry_run_artifacts_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="codex_with_grok_dry_run_artifacts_") as tmp:
         artifact_root = Path(tmp) / "artifacts"
         result = run_delegate("dry run artifact contract", ["-DryRun"], artifact_root)
         assert result.returncode == 0, result.stdout + result.stderr
@@ -371,12 +371,12 @@ def test_dry_run_writes_complete_verifiable_artifacts() -> None:
 
 
 def test_default_artifact_root_falls_back_to_codex_home_when_project_path_is_unusable() -> None:
-    with tempfile.TemporaryDirectory(prefix="codex_with_cc_default_artifact_fallback_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="codex_with_grok_default_artifact_fallback_") as tmp:
         root = Path(tmp)
         project_root = root / "project"
         codex_home = root / "codex-home"
-        blocked_artifact_root = project_root / ".codex" / "codex_with_cc" / "claude-delegate"
-        task_root = project_root / ".codex" / "codex_with_cc" / "tasks"
+        blocked_artifact_root = project_root / ".codex" / "codex_with_grok" / "grok-delegate"
+        task_root = project_root / ".codex" / "codex_with_grok" / "tasks"
         task_root.mkdir(parents=True)
         blocked_artifact_root.parent.mkdir(parents=True, exist_ok=True)
         blocked_artifact_root.write_text("not a directory", encoding="utf-8")
@@ -388,7 +388,7 @@ def test_default_artifact_root_falls_back_to_codex_home_when_project_path_is_unu
             {
                 **os.environ,
                 "CODEX_HOME": str(codex_home),
-                "CODEX_CLAUDE_CHILD_THREAD": "1",
+                "CODEX_GROK_CHILD_THREAD": "1",
                 "PYTHONDONTWRITEBYTECODE": "1",
             },
         )
@@ -415,7 +415,7 @@ def test_default_artifact_root_falls_back_to_codex_home_when_project_path_is_unu
 
 
 def test_explicit_unusable_artifact_root_fails_with_delegation_remediation() -> None:
-    with tempfile.TemporaryDirectory(prefix="codex_with_cc_unusable_artifact_root_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="codex_with_grok_unusable_artifact_root_") as tmp:
         artifact_root = Path(tmp) / "artifacts"
         artifact_root.write_text("not a directory", encoding="utf-8")
 
@@ -430,12 +430,12 @@ def test_explicit_unusable_artifact_root_fails_with_delegation_remediation() -> 
 
 
 def test_artifact_verification_rejects_status_final_result_mismatch() -> None:
-    with tempfile.TemporaryDirectory(prefix="codex_with_cc_report_status_mismatch_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="codex_with_grok_report_status_mismatch_") as tmp:
         artifact_root = Path(tmp) / "artifacts"
         result = run_delegate("status mismatch contract", ["-DryRun"], artifact_root)
         assert result.returncode == 0, result.stdout + result.stderr
         run_id = run_id_from_output(result.stdout)
-        output = artifact_root / f"claude_{run_id}.md"
+        output = artifact_root / f"grok_{run_id}.md"
         output.write_text(output.read_text(encoding="utf-8").replace("Final Result\nDONE", "Final Result\nFAIL"), encoding="utf-8")
 
         verified = verify_artifacts(run_id, artifact_root)
@@ -445,12 +445,12 @@ def test_artifact_verification_rejects_status_final_result_mismatch() -> None:
 
 
 def test_artifact_verification_rejects_report_role_mismatch() -> None:
-    with tempfile.TemporaryDirectory(prefix="codex_with_cc_report_role_mismatch_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="codex_with_grok_report_role_mismatch_") as tmp:
         artifact_root = Path(tmp) / "artifacts"
         result = run_delegate("role mismatch contract", ["-DryRun"], artifact_root, role="researcher")
         assert result.returncode == 0, result.stdout + result.stderr
         run_id = run_id_from_output(result.stdout)
-        output = artifact_root / f"claude_{run_id}.md"
+        output = artifact_root / f"grok_{run_id}.md"
         output.write_text(output.read_text(encoding="utf-8").replace("Role\nresearcher", "Role\nimplementer"), encoding="utf-8")
 
         verified = verify_artifacts(run_id, artifact_root)
@@ -460,12 +460,12 @@ def test_artifact_verification_rejects_report_role_mismatch() -> None:
 
 
 def test_artifact_verification_rejects_text_before_status() -> None:
-    with tempfile.TemporaryDirectory(prefix="codex_with_cc_report_preamble_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="codex_with_grok_report_preamble_") as tmp:
         artifact_root = Path(tmp) / "artifacts"
         result = run_delegate("report preamble contract", ["-DryRun"], artifact_root)
         assert result.returncode == 0, result.stdout + result.stderr
         run_id = run_id_from_output(result.stdout)
-        output = artifact_root / f"claude_{run_id}.md"
+        output = artifact_root / f"grok_{run_id}.md"
         output.write_text("Here is the report.\n\n" + output.read_text(encoding="utf-8"), encoding="utf-8")
 
         verified = verify_artifacts(run_id, artifact_root)
@@ -474,25 +474,25 @@ def test_artifact_verification_rejects_text_before_status() -> None:
         assert "required report headings" in (verified.stdout + verified.stderr)
 
 
-def test_missing_claude_writes_complete_verifiable_failure_artifacts() -> None:
-    with tempfile.TemporaryDirectory(prefix="codex_with_cc_missing_claude_") as tmp:
+def test_missing_grok_writes_complete_verifiable_failure_artifacts() -> None:
+    with tempfile.TemporaryDirectory(prefix="codex_with_grok_missing_grok_") as tmp:
         artifact_root = Path(tmp) / "artifacts"
-        result = run_delegate("missing claude artifact contract", [], artifact_root, {"PATH": ""})
+        result = run_delegate("missing grok artifact contract", [], artifact_root, {"PATH": ""})
         assert result.returncode != 0
         run_id = run_id_from_output(result.stdout)
 
         verified = verify_artifacts(run_id, artifact_root)
 
         assert verified.returncode == 0, verified.stdout + verified.stderr
-        output = (artifact_root / f"claude_{run_id}.md").read_text(encoding="utf-8")
-        assert "STARTUP_FAILURE: Claude Code CLI was not found" in output
+        output = (artifact_root / f"grok_{run_id}.md").read_text(encoding="utf-8")
+        assert "STARTUP_FAILURE: Grok CLI was not found" in output
 
 
 def test_structured_output_file_allows_unstructured_final_summary() -> None:
-    with tempfile.TemporaryDirectory(prefix="codex_with_cc_file_report_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="codex_with_grok_file_report_") as tmp:
         root = Path(tmp)
         artifact_root = root / "artifacts"
-        fake_bin = make_file_report_fake_claude_bin(root)
+        fake_bin = make_file_report_fake_grok_bin(root)
         result = run_delegate(
             "write report file and summarize",
             ["-BypassPermissions", "-MaxRetryCount", "0"],
@@ -505,15 +505,15 @@ def test_structured_output_file_allows_unstructured_final_summary() -> None:
         verified = verify_artifacts(run_id, artifact_root)
 
         assert verified.returncode == 0, verified.stdout + verified.stderr
-        output = (artifact_root / f"claude_{run_id}.md").read_text(encoding="utf-8")
+        output = (artifact_root / f"grok_{run_id}.md").read_text(encoding="utf-8")
         assert output == REPORT
 
 
 def test_socket_close_after_progress_retries_with_resume_session() -> None:
-    with tempfile.TemporaryDirectory(prefix="codex_with_cc_socket_retry_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="codex_with_grok_socket_retry_") as tmp:
         root = Path(tmp)
         artifact_root = root / "artifacts"
-        fake_bin = make_socket_retry_fake_claude_bin(root)
+        fake_bin = make_socket_retry_fake_grok_bin(root)
         state_path = root / "socket-retry-count.txt"
         log_path = root / "socket-retry-args.txt"
         result = run_delegate(

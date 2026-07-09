@@ -1,14 +1,14 @@
 {
-  "name": "codex-with-cc",
+  "name": "codex-with-grok",
   "version": "1.0.9",
-  "description": "A Codex plugin for delegating Codex child-agent work to Claude Code CLI with workflow artifacts.",
+  "description": "A Codex plugin for delegating Codex child-agent work to Grok CLI with workflow artifacts.",
   "author": {
     "name": "xdd666t"
   },
-  "repository": "https://github.com/xdd666t/codex_with_cc",
+  "repository": "https://github.com/xf959211192/codex_with_grok",
   "keywords": [
     "codex",
-    "claude-code",
+    "grok-cli",
     "plugin",
     "delegation",
     "workflow",
@@ -17,9 +17,9 @@
   "skills": "./skills/",
   "hooks": "./hooks/hooks.json",
   "interface": {
-    "displayName": "Codex With CC",
-    "shortDescription": "Codex plugin for the Claude Code delegation workflow.",
-    "longDescription": "Routes Codex main thread planning into staged Codex child-agent execution that is handed off to Claude Code CLI with workflow/task/run artifacts, and is distributed marketplace-first through aiskyhub/aiskyhub for Codex installations.",
+    "displayName": "Codex With Grok",
+    "shortDescription": "Codex plugin for the Grok CLI delegation workflow.",
+    "longDescription": "Routes Codex main thread planning into staged Codex child-agent execution that is handed off to Grok CLI with workflow/task/run artifacts, and is distributed marketplace-first through aiskyhub/aiskyhub for Codex installations.",
     "developerName": "xdd666t",
     "category": "Development",
     "capabilities": [
@@ -27,9 +27,9 @@
       "Write"
     ],
     "defaultPrompt": [
-      "Use the codex-with-cc workflow to delegate child-agent implementation through Claude Code CLI.",
-      "Review this repository and explain how Codex main thread planning flows into workflow/task/run Claude Code CLI execution.",
-      "Ensure the aiskyhub/aiskyhub marketplace is available, then install codex-with-cc@aiskyhub for user scope."
+      "Use the codex-with-grok workflow to delegate child-agent implementation through Grok CLI.",
+      "Review this repository and explain how Codex main thread planning flows into workflow/task/run Grok CLI execution.",
+      "Ensure the aiskyhub/aiskyhub marketplace is available, then install codex-with-grok@aiskyhub for user scope."
     ]
   }
 }

@@ -13,17 +13,17 @@ from tests.task_helpers import compliant_task
 
 
 REPO = Path(__file__).resolve().parents[1]
-WORKFLOW = REPO / "skills" / "codex-with-cc"
+WORKFLOW = REPO / "skills" / "codex-with-grok"
 SCRIPTS = WORKFLOW / "scripts"
 
 
 def install_simulated_plugin(temp_root: Path) -> tuple[Path, Path]:
     codex_home = temp_root / ".codex"
     project_root = temp_root / "target-project"
-    plugin_root = codex_home / "plugins" / "cache" / "aiskyhub" / "codex-with-cc" / "1.0.0" / "skills" / "codex-with-cc"
+    plugin_root = codex_home / "plugins" / "cache" / "aiskyhub" / "codex-with-grok" / "1.0.0" / "skills" / "codex-with-grok"
     project_root.mkdir(parents=True, exist_ok=True)
     shutil.copytree(SCRIPTS, plugin_root / "scripts")
-    shutil.copy2(WORKFLOW / "CODEX_WITH_CC.md", plugin_root / "CODEX_WITH_CC.md")
+    shutil.copy2(WORKFLOW / "CODEX_WITH_GROK.md", plugin_root / "CODEX_WITH_GROK.md")
     shutil.copy2(WORKFLOW / "contract.json", plugin_root / "contract.json")
     return codex_home, project_root
 
@@ -39,14 +39,14 @@ def run_python(script: Path, *args: str, cwd: Path, env: dict[str, str]) -> subp
 
 
 def test_marketplace_install_uses_project_cwd_for_default_paths() -> None:
-    with tempfile.TemporaryDirectory(prefix="codex_with_cc_marketplace_paths_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="codex_with_grok_marketplace_paths_") as tmp:
         temp_root = Path(tmp)
         codex_home, project_root = install_simulated_plugin(temp_root)
-        plugin_scripts = codex_home / "plugins" / "cache" / "aiskyhub" / "codex-with-cc" / "1.0.0" / "skills" / "codex-with-cc" / "scripts"
+        plugin_scripts = codex_home / "plugins" / "cache" / "aiskyhub" / "codex-with-grok" / "1.0.0" / "skills" / "codex-with-grok" / "scripts"
         env = {
             **os.environ,
             "CODEX_HOME": str(codex_home),
-            "CODEX_CLAUDE_CHILD_THREAD": "1",
+            "CODEX_GROK_CHILD_THREAD": "1",
             "PYTHONDONTWRITEBYTECODE": "1",
             "PYTHONPATH": str(plugin_scripts),
         }
@@ -57,7 +57,7 @@ def test_marketplace_install_uses_project_cwd_for_default_paths() -> None:
                 "-c",
                 (
                     "import json; "
-                    "from codex_with_cc_runtime.paths import repo_root, workflow_relative_path; "
+                    "from codex_with_grok_runtime.paths import repo_root, workflow_relative_path; "
                     "print(json.dumps({'repo_root': str(repo_root()), 'workflow_relative_path': workflow_relative_path()}))"
                 ),
             ],
@@ -71,10 +71,10 @@ def test_marketplace_install_uses_project_cwd_for_default_paths() -> None:
         assert Path(payload["repo_root"]).resolve() == project_root.resolve()
         rel = payload["workflow_relative_path"]
         assert rel
-        assert rel.endswith("/skills/codex-with-cc") or rel.endswith("\\skills\\codex-with-cc") or Path(rel).is_absolute()
+        assert rel.endswith("/skills/codex-with-grok") or rel.endswith("\\skills\\codex-with-grok") or Path(rel).is_absolute()
 
-        delegate = plugin_scripts / "delegate_to_claude.py"
-        task_root = project_root / ".codex" / "codex_with_cc" / "tasks" / "install"
+        delegate = plugin_scripts / "delegate_to_grok.py"
+        task_root = project_root / ".codex" / "codex_with_grok" / "tasks" / "install"
         task_root.mkdir(parents=True)
         task_file = task_root / "marketplace-install-dry-run.md"
         task_file.write_text(compliant_task("marketplace install dry run"), encoding="utf-8")
@@ -95,7 +95,7 @@ def test_marketplace_install_uses_project_cwd_for_default_paths() -> None:
             env=env,
         )
         assert dry_run.returncode == 0, dry_run.stdout + dry_run.stderr
-        artifact_root = project_root / ".codex" / "codex_with_cc" / "claude-delegate"
+        artifact_root = project_root / ".codex" / "codex_with_grok" / "grok-delegate"
         assert artifact_root.exists()
         assert list(artifact_root.glob("config_*.json"))
         assert list(artifact_root.glob("status_*.json"))
@@ -111,13 +111,13 @@ def test_marketplace_install_uses_project_cwd_for_default_paths() -> None:
             env=env,
         )
         assert chain_run.returncode == 0, chain_run.stdout + chain_run.stderr
-        validation_root = project_root / ".codex" / "codex_with_cc" / "claude-delegate-validation" / "marketplace-defaults"
+        validation_root = project_root / ".codex" / "codex_with_grok" / "grok-delegate-validation" / "marketplace-defaults"
         assert validation_root.exists()
         assert list((validation_root / "tasks").rglob("*.md"))
 
 
 def test_repo_root_is_execution_cwd_even_when_runtime_is_loaded_from_source() -> None:
-    with tempfile.TemporaryDirectory(prefix="codex_with_cc_source_cwd_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="codex_with_grok_source_cwd_") as tmp:
         project_root = Path(tmp) / "target-project"
         project_root.mkdir()
         env = {
@@ -129,7 +129,7 @@ def test_repo_root_is_execution_cwd_even_when_runtime_is_loaded_from_source() ->
             [
                 sys.executable,
                 "-c",
-                "from codex_with_cc_runtime.paths import repo_root; print(repo_root())",
+                "from codex_with_grok_runtime.paths import repo_root; print(repo_root())",
             ],
             cwd=str(project_root),
             text=True,
