@@ -10,7 +10,7 @@ Read `../codex-with-grok/CODEX_WITH_GROK.md` before reviewing delegated results.
 Review duties:
 
 - Verify the run artifact with `verify_delegate_run.*` or `verify_delegate_artifacts.*`.
-- Confirm the worker was launched from a TaskFile with the required contract sections, not an inline prompt.
+- Confirm the worker was launched from a TaskFile containing the Codex-authored execution prompt and required contract sections, not an unaudited inline prompt.
 - Confirm generated or risky task files would pass `validate_delegate_task.*`.
 - Check that Status and Final Result use the same valid status token.
 - Check that Role matches the delegated role.

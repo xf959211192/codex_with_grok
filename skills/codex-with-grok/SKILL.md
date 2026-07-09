@@ -13,7 +13,7 @@ Do not satisfy a triggered request with default Codex subagent behavior, direct 
 
 ## Workflow Contract
 
-Read `CODEX_WITH_GROK.md` in this skill directory before using the workflow. Treat it as the human contract for task-file-only dispatch, workflow/task/run artifacts, role rules, review gates, and verification. Treat `contract.json` as the machine-readable source for trigger patterns, report headings, roles, status tokens, spawn metadata, and forbidden legacy arguments.
+Read `CODEX_WITH_GROK.md` in this skill directory before using the workflow. Treat it as the human contract for Codex-authored prompts persisted as task files, workflow/task/run artifacts, role rules, review gates, and verification. Treat `contract.json` as the machine-readable source for trigger patterns, report headings, roles, status tokens, spawn metadata, and forbidden legacy arguments.
 
 This skill is distributed through a plugin-managed installation. When invoking bundled scripts, run them from the target project's current working directory so `.codex/codex_with_grok` tasks and artifacts are written to that project, not to the plugin cache.
 
@@ -23,16 +23,18 @@ The required chain is always:
 Codex main thread -> Codex spawn_agent child thread -> delegate_to_grok.* -> Grok CLI
 ```
 
+Codex writes the execution prompt; Grok executes it through delegate_to_grok.*. The prompt is persisted as a TaskFile so the workflow keeps audit artifacts, metadata, and validation instead of relying on hidden inline instructions.
+
 Report-only workflow judgment can use `delegate_to_openai_compatible_report.*`; it must not execute shell tests, modify project files, or perform implementation work.
 
 The installed plugin declares `./hooks/hooks.json` so Codex hosts with hooks enabled can inject this contract at session start, reinforce it on matching prompts, and deny supported non-compliant tool calls.
 
 ## Operating Method
 
-Use this workflow as a staged control loop, not as a prompt shortcut:
+Use this workflow as a staged control loop with a prompt-first worker experience, not as an unaudited prompt shortcut:
 
 1. Design gate: clarify intent, constraints, success criteria, and acceptance evidence before dispatch.
-2. Plan gate: split work into bounded task files with `Goal`, `Allowed Scope`, `Forbidden Actions`, `Acceptance Criteria`, `Verification`, and `Report Requirements`.
+2. Plan gate: write bounded Codex-authored execution prompts and persist them as task files with `Goal`, `Allowed Scope`, `Forbidden Actions`, `Acceptance Criteria`, `Verification`, and `Report Requirements`.
 3. Task validation gate: run `validate_delegate_task.*` when preparing task files or when scope/review metadata is easy to get wrong.
 4. Dispatch gate: use fresh child threads that inherit the main-thread model, set `reasoning_effort: medium`, and use `fork_context: false`.
 5. Worker gate: the child thread must set `CODEX_GROK_CHILD_THREAD=1` before invoking `delegate_to_grok.*`.
@@ -45,7 +47,7 @@ Workers are context consumers, not decision owners. Codex main thread owns archi
 The Codex child thread must:
 
 - Set `CODEX_GROK_CHILD_THREAD=1` before invoking the selected bundled delegate runner.
-- Pass task instructions through `.codex/codex_with_grok/tasks/<yyyyMMdd>/<HHmmssfff>-<short-id>-<task-name>.md` with `-TaskFile`.
+- Pass the Codex-authored execution prompt through `.codex/codex_with_grok/tasks/<yyyyMMdd>/<HHmmssfff>-<short-id>-<task-name>.md` with `-TaskFile`.
 - Pass `-WorkflowId`, `-TaskId`, `-Role`, and `-SessionKey`.
 - Avoid legacy inline `-Task`, legacy `-Mode`, and implicit session-key fallback.
 - Keep changes inside the delegated scope and pass `-Scope` for any parallel writable work.

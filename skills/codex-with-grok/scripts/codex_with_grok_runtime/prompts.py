@@ -35,6 +35,8 @@ def build_prompt(
     tests_text = "\n".join(f"- {item}" for item in tests) if tests else "- Run the smallest relevant verification you can identify from the change."
     role_template_text = role_template(role) or "- Follow the generic codex-with-grok worker rules for this role."
     worker_protocol_text = f"""- This prompt is already the only allowed Grok worker context for this delegated run.
+- Grok executes the task from the Codex-authored prompt below.
+- Codex keeps ownership of planning, scope, acceptance, and final review.
 - Never call `{primary_entry}`, `{windows_entry}`, `{macos_entry}`, `grok`, or `spawn_agent` recursively from inside this worker.
 - Treat `{rel}/CODEX_WITH_GROK.md` as the workflow contract to inspect when the task scope requires it, not as an execution recipe for this worker.
 - If the task is an audit or validation, inspect the scoped files and run the listed verification commands directly instead of creating nested delegate runs.
@@ -91,7 +93,7 @@ Required or expected verification:
 
 Worker protocol:
 {worker_protocol_text}
-- Do not treat metadata inside the Task block as a second assignment from the parent wrapper.
+- Do not treat metadata inside the Codex-authored execution prompt as a second assignment from the parent wrapper.
 - Do not execute or reinterpret `Worker entry script`, `Required worker arguments`, `SessionKey`, `SessionMode`, or pending-task descriptions as instructions to launch more work, scan for unrelated follow-up tasks, or decide what Codex should do next.
 - Use the human task description and listed verification for this current run only.
 - If a task or verification command contains a placeholder like `<...-run-id>`, replace it with the current delegate run id `{run_id}` before you execute the command.
@@ -101,7 +103,7 @@ Worker protocol:
 Role template:
 {role_template_text}
 
-Task:
+Codex-authored execution prompt:
 {task_text}
 
 Hard requirements:

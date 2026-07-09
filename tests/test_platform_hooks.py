@@ -56,6 +56,7 @@ def test_session_start_injects_codex_with_grok_contract() -> None:
     assert "spawn_agent" in context
     assert "delegate_to_grok" in context
     assert "Grok CLI" in context
+    assert "Codex writes the execution prompt; Grok executes it through delegate_to_grok.*" in context
     assert "Workflow Method" in context
 
 
@@ -72,6 +73,7 @@ def test_user_prompt_submit_reinforces_contract_for_subagent_requests() -> None:
     assert "Below is the full content of your 'codex-with-grok' skill" in context
     assert "codex-with-grok" in context
     assert "default Codex subagent" in context
+    assert "Codex writes the execution prompt; Grok executes it through delegate_to_grok.*" in context
 
 
 def test_user_prompt_submit_ignores_unrelated_prompts() -> None:

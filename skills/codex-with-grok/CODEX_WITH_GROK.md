@@ -11,10 +11,10 @@ Read this file before using the workflow in this repository. Treat `contract.jso
 3. The Codex main thread owns design, task boundaries, acceptance criteria, review decisions, rework decisions, and final delivery.
 4. Every Grok CLI worker run must be carried by a fresh Codex `spawn_agent` child thread that inherits the main-thread model, uses `reasoning_effort: medium`, and sets `fork_context: false`.
 5. The child thread must set `CODEX_GROK_CHILD_THREAD=1` before invoking `delegate_to_grok.*`.
-6. Delegate commands must use task-file-only invocation. `-TaskFile`, `-WorkflowId`, `-TaskId`, `-Role`, and `-SessionKey` are required.
+6. Codex writes the execution prompt; Grok executes it through delegate_to_grok.*. Delegate commands must persist that prompt with task-file-only invocation. `-TaskFile`, `-WorkflowId`, `-TaskId`, `-Role`, and `-SessionKey` are required.
 7. Legacy inline `-Task`, legacy `-Mode`, missing workflow metadata, and implicit session-key fallback are not supported.
 8. `delegate_to_grok.*` must not pass `--effort`; Grok CLI uses its configured default effort.
-9. Workers must follow the TaskFile contract: Goal, Allowed Scope, Forbidden Actions, Acceptance Criteria, Verification, and Report Requirements.
+9. Workers must follow the Codex-authored execution prompt persisted in the TaskFile: Goal, Allowed Scope, Forbidden Actions, Acceptance Criteria, Verification, and Report Requirements.
 10. Task files with empty sections, obvious placeholders, or incomplete Report Requirements are invalid; use `validate_delegate_task.*` before dispatch when preparing non-trivial work.
 11. Workers must finish with the exact report headings and concrete verification evidence.
 12. Implementer workflows require accepted `spec` and `quality` reviewer runs plus an accepted `final-verifier` run before workflow acceptance.
@@ -38,7 +38,7 @@ Reviewer runs must pass `-ReviewForTaskId` and `-ReviewKind spec` or `-ReviewKin
 Use this as a controlled delivery pipeline, borrowing the core discipline from Superpowers:
 
 1. Design gate: clarify the goal, success criteria, scope, constraints, and acceptance evidence before dispatch.
-2. Plan gate: split work into task-file-sized assignments with explicit allowed scope, forbidden actions, verification commands, and review gates.
+2. Plan gate: write task-file-sized Codex-authored execution prompts with explicit allowed scope, forbidden actions, verification commands, and review gates.
 3. Dispatch gate: create a fresh child thread per task; do not let workers inherit noisy main-thread context.
 4. Implementer gate: implementation workers must use test-first or the smallest equivalent verification-first evidence when the repository has a practical test surface.
 5. Review in two passes. First perform spec compliance review; then perform quality review for minimality, maintainability, regression risk, and test sufficiency.
@@ -47,8 +47,8 @@ Use this as a controlled delivery pipeline, borrowing the core discipline from S
 
 If any stage lacks evidence, the main thread must request rework or report the blocker instead of smoothing over the gap.
 
-## TaskFile Contract
-Every `-TaskFile` must contain these sections:
+## Codex-Authored Prompt Contract
+Every `-TaskFile` is a persisted Codex-authored execution prompt. It must contain these sections:
 
 - `Goal`: the exact assignment for this worker.
 - `Allowed Scope`: files, directories, or behavior the worker may inspect or change.
@@ -57,7 +57,7 @@ Every `-TaskFile` must contain these sections:
 - `Verification`: exact commands to run, or the smallest meaningful verification expected.
 - `Report Requirements`: the required report headings and status rules.
 
-The runtime rejects task files that do not contain these sections, leave required sections empty, retain obvious placeholders, or omit required report headings from `Report Requirements`. This makes worker context explicit and prevents old one-line prompts from acting as hidden orchestration.
+The runtime rejects task files that do not contain these sections, leave required sections empty, retain obvious placeholders, or omit required report headings from `Report Requirements`. This makes the Codex-written prompt explicit and prevents old inline prompts from acting as hidden orchestration.
 
 Pre-dispatch validation:
 
